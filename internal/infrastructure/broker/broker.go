@@ -1,0 +1,7 @@
+package broker
+
+import "github.com/redis/go-redis/v9"
+
+type Broker interface {
+	redis.UniversalClient
+}
