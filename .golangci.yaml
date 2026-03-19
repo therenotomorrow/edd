@@ -1,0 +1,90 @@
+version: "2"
+
+linters:
+  default: all
+  disable:
+    # deprecated: by golangci-lint
+    - wsl
+    # useless: decide to not use it
+    - revive
+    - depguard
+    - gochecknoglobals
+    # dependent: training restrictions
+    - tagliatelle
+  settings:
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/therenotomorrow/ex
+        - github.com/therenotomorrow/edd/pkg/conv
+        - github.com/labstack/echo/v4
+    gocritic:
+      enable-all: true
+    varnamelen:
+      ignore-names:
+        - db
+        - fn
+    ireturn:
+      allow:
+        - error
+        - stdlib
+        - generic
+        - message\.Publisher$
+        - message\.Subscriber$
+        - sql\.DBTX$
+  exclusions:
+    rules:
+      # domain types
+      - path: /domain/email/email.go
+        linters:
+          - recvcheck
+      - path: /domain/uuid/uuid.go
+        linters:
+          - recvcheck
+      # training restrictions
+      - path: metrics.go
+        linters:
+          - mnd
+          - promlinter
+
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+    - golines
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - prefix(tickets)
+    gofmt:
+      simplify: true
+      rewrite-rules:
+        - pattern: 'interface{}'
+          replacement: 'any'
+    golines:
+      max-len: 120
+      tab-len: 4
+      shorten-comments: true
+      chain-split-dots: true
+
+issues:
+  fix: true
+  max-same-issues: 0
+  max-issues-per-linter: 0
+
+output:
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+      print-issued-lines: true
+      colors: true
+  show-stats: true
+
+run:
+  go: "1.26"
+  allow-parallel-runners: true
+  timeout: 5m
